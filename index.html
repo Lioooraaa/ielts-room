@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E8ECE5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>口语考场 · IELTS Speaking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* ---------- reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh}
+
+/* ---------- tokens ---------- */
+:root{
+  color-scheme:light;
+  --booth:#E8ECE5;
+  --card:#FCFCF8;
+  --ink:#132019;
+  --hushed:#5C6E64;
+  --rule:#CFD8CB;
+  --rec:#B3231E;
+  --rec-tint:rgba(179,35,30,.13);
+  --ui:'Schibsted Grotesk',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --read:'Literata',Georgia,'Songti SC',serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --booth:#0F1714;
+    --card:#16211C;
+    --ink:#E7EEE5;
+    --hushed:#8B9B91;
+    --rule:#26332C;
+    --rec:#E15A4D;
+    --rec-tint:rgba(225,90,77,.2);
+  }
+}
+
+body{
+  background:var(--booth);
+  color:var(--ink);
+  font-family:var(--ui);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ---------- shell ---------- */
+.app{min-height:100dvh;display:flex;flex-direction:column}
+
+.rail{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px clamp(14px,4vw,28px);
+  background:var(--booth);
+  border-bottom:1px solid var(--rule);
+}
+.rail-left{display:flex;align-items:center;gap:10px;min-width:0}
+.rail-title{
+  font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  letter-spacing:-.005em;
+}
+.rail-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+main{flex:1;padding:clamp(18px,3.4vw,40px) clamp(14px,4vw,28px) 132px}
+
+/* ---------- controls ---------- */
+.btn{
+  font:inherit;font-size:15px;font-weight:500;line-height:1.2;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink);
+  padding:11px 17px;border-radius:6px;cursor:pointer;
+  transition:background .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{border-color:var(--hushed)}
+.btn:active{transform:translateY(.5px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--booth)}
+.btn.primary:hover{opacity:.88}
+.btn.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+.btn.sm{font-size:13.5px;padding:8px 13px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--hushed);padding:8px 10px}
+.btn.ghost:hover{color:var(--ink);background:var(--rec-tint)}
+.btn.wide{width:100%;text-align:center}
+
+.icon-btn{
+  font:inherit;font-size:16px;line-height:1;
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid transparent;background:transparent;color:var(--hushed);
+  border-radius:6px;cursor:pointer;flex:0 0 auto;
+}
+.icon-btn:hover{color:var(--ink);background:var(--rec-tint)}
+
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px;border-radius:4px}
+
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{
+  font:inherit;font-size:13.5px;font-weight:500;padding:8px 13px;border:0;background:transparent;
+  color:var(--hushed);cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--booth)}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;padding:5px 10px;border-radius:5px;
+  background:var(--card);border:1px solid var(--rule);color:var(--hushed);
+}
+.chip.miss{border-color:var(--rec);color:var(--rec);background:var(--rec-tint)}
+
+/* ---------- library ---------- */
+.wrap{max-width:820px;margin:0 auto}
+.wrap.wide{max-width:1180px}
+
+.lede{
+  font-family:var(--read);font-size:clamp(21px,3vw,26px);line-height:1.4;
+  font-weight:400;letter-spacing:-.01em;margin:0 0 6px;max-width:30ch;text-wrap:balance;
+}
+.lede-sub{color:var(--hushed);font-size:14.5px;margin:0 0 26px;max-width:52ch}
+
+.setlist{display:flex;flex-direction:column;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+.setcard{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card);border:1px solid var(--rule);border-radius:8px;
+  padding:14px 16px;transition:border-color .14s ease;
+}
+.setcard:hover{border-color:var(--hushed)}
+.setcard-body{flex:1;min-width:0}
+.setcard-title{font-weight:500;font-size:15.5px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setcard-meta{font-size:13px;color:var(--hushed);font-variant-numeric:tabular-nums}
+.setcard-actions{display:flex;gap:4px;flex:0 0 auto}
+
+/* ---------- import ---------- */
+textarea{
+  font-family:var(--ui);font-size:14.5px;line-height:1.6;
+  width:100%;background:var(--card);color:var(--ink);
+  border:1px solid var(--rule);border-radius:8px;padding:14px;
+  resize:vertical;min-height:200px;
+}
+textarea:focus{outline:2px solid var(--rec);outline-offset:-1px}
+input[type=text]{
+  font:inherit;font-size:15px;width:100%;background:var(--card);color:var(--ink);
+  border:1px solid var(--rule);border-radius:6px;padding:10px 12px;
+}
+input[type=text]:focus{outline:2px solid var(--rec);outline-offset:-1px}
+
+.field{margin:0 0 18px}
+.field-label{font-size:13.5px;font-weight:500;color:var(--hushed);margin:0 0 7px}
+.hint{font-size:12.8px;color:var(--hushed);margin:8px 0 0;line-height:1.55}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,36px);max-width:1180px;margin:0 auto}
+@media (min-width:940px){
+  .stage.split{grid-template-columns:212px minmax(0,1fr)}
+}
+
+.qlist{display:none;flex-direction:column;gap:2px;position:sticky;top:74px;align-self:start}
+@media (min-width:940px){ .qlist{display:flex} }
+.qlist-item{
+  font:inherit;font-size:13.5px;line-height:1.4;text-align:left;
+  display:flex;gap:9px;align-items:baseline;
+  padding:8px 10px;border-radius:6px;border:1px solid transparent;background:transparent;
+  color:var(--hushed);cursor:pointer;
+}
+.qlist-item:hover{background:var(--card);border-color:var(--rule)}
+.qlist-item[aria-current="true"]{background:var(--card);border-color:var(--rule);color:var(--ink)}
+.qlist-num{font-variant-numeric:tabular-nums;font-size:12px;color:var(--hushed);flex:0 0 auto}
+.qlist-txt{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* ---------- question ---------- */
+.qmeta{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-size:13px;color:var(--hushed);margin:0 0 14px;font-variant-numeric:tabular-nums;
+}
+.qmeta .dot{width:6px;height:6px;border-radius:50%;background:var(--rule);flex:0 0 auto}
+.qmeta .dot.live{background:var(--rec);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.qwrap{position:relative;margin:0 0 clamp(22px,3.4vw,34px)}
+
+/* the one bold element: the voice line */
+.wave{display:flex;align-items:flex-end;gap:3px;height:26px;margin:0 0 16px}
+.wave i{
+  display:block;width:2px;height:3px;border-radius:1px;
+  background:var(--rule);
+  transition:height .09s linear,background-color .2s ease;
+}
+.wave.on i{background:var(--rec)}
+
+.q{
+  font-family:var(--read);
+  font-size:clamp(25px,4.6vw,38px);
+  line-height:1.3;
+  font-weight:500;
+  letter-spacing:-.012em;
+  margin:0;
+  max-width:36ch;
+  text-wrap:pretty;
+}
+
+/* word highlight used everywhere text is read aloud */
+.w{transition:background-color .1s linear;border-radius:2px}
+.w.on{background:var(--rec-tint);box-shadow:0 0 0 2px var(--rec-tint)}
+
+/* ---------- cue card ---------- */
+.cue{
+  background:var(--card);
+  border:1px solid var(--rule);
+  border-radius:12px;
+  padding:clamp(16px,2.6vw,24px);
+  box-shadow:0 1px 0 rgba(19,32,25,.05),0 14px 34px -28px rgba(19,32,25,.65);
+  margin:0 0 18px;
+}
+.cue-head{font-size:12.5px;color:var(--hushed);margin:0 0 10px;font-weight:500}
+.cue ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.cue li{
+  font-family:var(--read);font-size:clamp(15.5px,2.1vw,17px);line-height:1.5;
+  padding-left:16px;position:relative;
+}
+.cue li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:1px;background:var(--hushed)}
+
+/* ---------- answer panel ---------- */
+.panel{
+  background:var(--card);border:1px solid var(--rule);border-radius:8px;
+  padding:clamp(16px,2.4vw,22px);margin:0 0 14px;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:0 0 4px;
+}
+.panel-label{font-size:13px;font-weight:500;color:var(--hushed)}
+.panel-tools{display:flex;align-items:center;gap:2px}
+
+.ans{font-family:var(--read);font-size:clamp(16.5px,2.1vw,18.5px);line-height:1.74;max-width:64ch}
+.ans p{margin:0 0 .55em}
+.ans p:last-child{margin-bottom:0}
+
+.sent{
+  display:block;width:100%;text-align:left;
+  font-family:var(--read);font-size:clamp(16.5px,2.1vw,18.5px);line-height:1.74;
+  color:var(--ink);background:transparent;border:0;border-radius:4px;
+  padding:1px 3px;margin:0 -3px 4px;cursor:pointer;
+  transition:background-color .12s ease;
+}
+.sent:hover{background:var(--rec-tint)}
+.sent .w{font-family:inherit}
+
+.rate{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--hushed)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:2px;background:var(--rule);border-radius:2px;
+  width:92px;flex:0 0 auto;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--ink);border:0;cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;background:var(--ink);border:0;cursor:pointer;
+}
+
+/* ---------- speaking ---------- */
+.transcript{
+  font-family:var(--read);font-size:16.5px;line-height:1.7;
+  min-height:4.6em;color:var(--ink);max-width:64ch;white-space:pre-wrap;
+}
+.transcript:empty::before{content:"按下开始作答，说出来的英文会出现在这里。";color:var(--hushed)}
+.transcript .interim{color:var(--hushed)}
+
+.stats{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0}
+.stat{
+  background:var(--booth);border:1px solid var(--rule);border-radius:5px;
+  padding:7px 11px;font-size:13px;color:var(--hushed);font-variant-numeric:tabular-nums;
+}
+.stat b{color:var(--ink);font-weight:500;font-size:15px;margin-right:4px}
+
+.misses{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.misses:empty{display:none}
+
+.warn{
+  border:1px solid var(--rec);background:var(--rec-tint);color:var(--ink);
+  border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.55;margin:0 0 14px;
+}
+
+/* ---------- dock ---------- */
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;align-items:center;gap:10px;
+  padding:10px clamp(14px,4vw,28px);
+  padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  background:var(--card);
+  border-top:1px solid var(--rule);
+}
+.dock-inner{display:flex;align-items:center;gap:10px;width:100%;max-width:1180px;margin:0 auto}
+.dock-spacer{flex:1}
+.dock .btn{flex:0 0 auto}
+
+.clock{
+  font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:.01em;
+  font-size:16px;color:var(--hushed);min-width:52px;text-align:center;
+}
+.clock.urgent{color:var(--rec)}
+.bigclock{
+  font-size:clamp(30px,6vw,44px);font-weight:500;font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;line-height:1;margin:0 0 6px;
+}
+.bigclock.urgent{color:var(--rec)}
+
+/* ---------- preview ---------- */
+.item-card{
+  background:var(--card);border:1px solid var(--rule);border-radius:8px;
+  padding:14px 16px;margin:0 0 12px;
+}
+.item-top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.item-top select,.item-top .btn{margin-left:auto}
+select{
+  font:inherit;font-size:13px;padding:6px 9px;border-radius:5px;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;
+}
+.item-card textarea{min-height:64px;font-size:14px}
+.item-card .field{margin-bottom:10px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);
+  background:var(--ink);color:var(--booth);font-size:14px;
+  padding:10px 16px;border-radius:6px;z-index:60;
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+  max-width:calc(100vw - 40px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+[hidden]{display:none !important}
+.qlist{max-height:calc(100dvh - 110px);overflow-y:auto;padding-right:4px}
+.lbl-short{display:none}
+@media (max-width:460px){
+  .lbl-long{display:none}
+  .lbl-short{display:inline}
+  .dock-inner{gap:6px}
+  .dock .btn.sm{padding:9px 10px}
+  .icon-btn.big{width:38px;height:38px}
+  .clock{min-width:46px;font-size:15px}
+}
+.icon-btn:disabled{opacity:.3;cursor:default;background:transparent}
+.icon-btn.big{font-size:26px;width:44px;height:44px}
+.item-top .btn{margin-left:0}
+.item-top select{margin-left:auto}
+@media (max-width:560px){.setcard{flex-wrap:wrap}.setcard-actions{width:100%;justify-content:flex-end}}
+.note{font-size:13.5px;color:var(--hushed);line-height:1.6;margin:12px 0 0;white-space:pre-wrap}
+.ans{margin-top:10px}
+.ans.veiled .sent{color:transparent;text-shadow:0 0 9px var(--hushed)}
+.ans.veiled .sent .w.on{color:var(--ink);text-shadow:none}
+.settings{margin:36px 0 0;padding:20px 0 0;border-top:1px solid var(--rule)}
+.settings-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.settings select{max-width:100%;font-size:14px;padding:8px 10px}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--hushed);cursor:pointer;user-select:none;-webkit-user-select:none}
+.toggle input{accent-color:var(--rec);width:16px;height:16px;margin:0}
+.panel-tools{flex-wrap:wrap;gap:4px 14px}
+.phase{font-size:13.5px;color:var(--hushed);margin:0 0 14px}
+.qmeta select{font-size:12.5px;padding:4px 7px}
+.empty{background:var(--card);border:1px dashed var(--rule);border-radius:8px;padding:18px;margin:0 0 22px}
+.empty p{margin:0 0 12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="rail">
+    <div class="rail-left">
+      <button class="icon-btn" id="btnHome" aria-label="返回题库">←</button>
+      <div class="rail-title" id="railTitle">口语考场</div>
+    </div>
+    <div class="rail-right" id="railRight"></div>
+  </header>
+  <main id="view"></main>
+  <div class="dock" id="dock" hidden><div class="dock-inner" id="dockInner"></div></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>ESC[c]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const view=$('#view'),dock=$('#dock'),dockInner=$('#dockInner'),railTitle=$('#railTitle'),railRight=$('#railRight'),btnHome=$('#btnHome');
+const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- storage ---------- */
+const KEY='ielts-room-v1';
+const S={sets:[],prefs:{voice:'',rate:0.95,mode:'silent',veil:false,loop:false,autoNext:false}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.sets=Array.isArray(d.sets)?d.sets:[];Object.assign(S.prefs,d.prefs||{})}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存失败：这个浏览器不允许本地存储，无痕模式下常见')}}
+
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* ---------- parser ---------- */
+const cjkRatio=s=>{const m=s.match(/[㐀-鿿]/g);const n=s.replace(/\s/g,'').length;return m&&n?m.length/n:0};
+const PART=/^\s*(?:#+\s*)?(?:part|p)\s*([123])(?![0-9A-Za-z])|^\s*第\s*([一二三123])\s*部分/i;
+const QPREFIX=/^\s*(?:Q\s*\d+\s*[.:：、)）]?|Q\s*[.:：、)）]|Question\s*\d*\s*[.:：]?|\d{1,3}\s*[.、)）]|[-*•·]\s*)\s*/i;
+const APREFIX=/^\s*(?:A\s*\d*\s*[.:：]|Answer\s*\d*\s*[.:：]|参考答案\s*[:：]?|答案\s*[:：]?)\s*/i;
+const CUE=/^\s*(?:[-*•·]\s*)?(?:what|who|whom|when|where|which|how|why|whether|and explain|explain)\b/i;
+const SAY=/^\s*you should say\b/i;
+const TAIL=/\s*[（(]?[㐀-鿿][^A-Za-z]*$/;
+function qText(line){
+  const t=line.replace(QPREFIX,'').trim();
+  const m=t.match(TAIL);const en=(m?t.slice(0,m.index):t).trim();const tail=m?m[0].trim():'';
+  if(!en||cjkRatio(en)>0.2)return null;
+  if(/^describe\b/i.test(en))return {q:en,tail};
+  if(/[?？]$/.test(en)&&en.split(/\s+/).length<=30)return {q:en.replace(/？$/,'?'),tail};
+  return null;
+}
+function parse(text){
+  const lines=text.replace(/\r/g,'').split('\n');
+  const items=[];let part=1,cur=null,inCue=false;
+  const push=()=>{if(cur){cur.a=cur.a.replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{2,}/g,'\n').trim();cur.note=cur.note.trim();items.push(cur)}cur=null};
+  for(const raw of lines){
+    let line=raw.trim();
+    if(!line){if(cur&&cur.a&&!cur.a.endsWith('\n'))cur.a+='\n';continue}
+    const pm=line.length<70&&line.match(PART);
+    if(pm){
+      const v=pm[1]||pm[2];part={'一':1,'二':2,'三':3}[v]||+v;
+      const rest=line.slice(pm[0].length).replace(/^[\s:：.\-—–]+/,'');
+      if(!qText(rest)){push();inCue=false;continue}
+      line=rest;
+    }
+    if(cur&&cur.part===2&&inCue){
+      if(SAY.test(line))continue;
+      if(CUE.test(line)&&line.split(/\s+/).length<=16){
+        cur.cue.push(line.replace(/^[-*•·]\s*/,''));
+        if(/^\s*(?:[-*•·]\s*)?(?:and )?explain/i.test(line))inCue=false;
+        continue;
+      }
+    }
+    const qq=qText(line);
+    if(qq){
+      push();
+      const isP2=/^describe\b/i.test(qq.q);
+      if(isP2)part=2;else if(part===2)part=3;
+      cur={id:uid(),part,q:qq.q,cue:[],a:'',note:qq.tail};inCue=isP2;continue;
+    }
+    inCue=false;
+    if(!cur)continue;
+    const t=line.replace(APREFIX,'');
+    if(!t)continue;
+    if(cjkRatio(t)>0.3)cur.note+=(cur.note?'\n':'')+t;
+    else cur.a+=(cur.a&&!cur.a.endsWith('\n')?' ':'')+t;
+  }
+  push();
+  return items;
+}
+function sentences(text){return String(text||'').split(/\n+/).flatMap(p=>p.match(/[^.!?]+(?:[.!?]+["'”’)]*|$)/g)||[]).map(s=>s.trim()).filter(Boolean)}
+function wordsHTML(text){let out='',i=0;text.replace(/\S+/g,(m,off)=>{out+=esc(text.slice(i,off))+'<span class="w" data-o="'+off+'">'+esc(m)+'</span>';i=off+m.length;return m});return out+esc(text.slice(i))}
+function countParts(items){const c={};items.forEach(i=>c[i.part]=(c[i.part]||0)+1);return [1,2,3].filter(p=>c[p]).map(p=>'Part '+p+' 共 '+c[p]+' 题').join('，')}
+
+/* ---------- answer comparison ---------- */
+const STOP=new Set('a an the and or but so to of in on at for with by from as is are was were be been being am i you he she it we they me my your his her its our their this that these those there here do does did have has had not no yes very really just also than then too can could would will should may might must about into out up down over more most some any all one what which who when where why how if because like well quite lot lots kind sort think know mean get got go going them him us much many such even still only things thing people time year years'.split(' '));
+const toks=t=>(String(t).toLowerCase().match(/[a-z][a-z'-]+/g)||[]);
+function compare(said,ref){
+  const s=new Set(toks(said));
+  const ks=[...new Set(toks(ref).filter(w=>w.length>3&&!STOP.has(w)))];
+  const has=k=>s.has(k)||s.has(k.replace(/s$/,''))||s.has(k+'s')||s.has(k.replace(/ed$/,''))||s.has(k.replace(/ing$/,''));
+  const hit=ks.filter(has);
+  return {cover:ks.length?Math.round(hit.length/ks.length*100):0,miss:ks.filter(k=>!has(k)).slice(0,16)};
+}
+
+/* ---------- voice out ---------- */
+const synth=window.speechSynthesis||null;
+let voices=[];
+function loadVoices(){voices=synth?synth.getVoices().filter(v=>/^en/i.test(v.lang)):[]}
+function pickVoice(){
+  return voices.find(v=>v.voiceURI===S.prefs.voice)
+    ||voices.find(v=>/en[-_]GB/i.test(v.lang)&&/natural|google|daniel|libby|sonia|ryan|serena|kate|arthur/i.test(v.name))
+    ||voices.find(v=>/en[-_]GB/i.test(v.lang))||voices[0]||null;
+}
+let speakToken=0;
+function clearHL(){$$('.w.on').forEach(s=>s.classList.remove('on'))}
+function stopSpeak(){speakToken++;if(synth)synth.cancel();clearHL();wave(false)}
+function speak(text,el){
+  return new Promise(res=>{
+    if(!synth){toast('这个浏览器不支持朗读，请换 Chrome、Edge 或 Safari');return res(false)}
+    const tok=++speakToken;
+    const u=new SpeechSynthesisUtterance(text);
+    const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+    u.rate=S.prefs.rate;
+    const spans=el?$$('.w',el):[];let got=false,fb=null,guard=null,finished=false;
+    const clearFB=()=>{clearInterval(fb);fb=null};
+    const mark=ci=>{let hit=null;for(const s of spans){if(+s.dataset.o<=ci)hit=s;else break}spans.forEach(s=>s.classList.toggle('on',s===hit))};
+    const done=ok=>{
+      if(finished)return;finished=true;
+      clearFB();clearTimeout(guard);
+      if(tok===speakToken){spans.forEach(s=>s.classList.remove('on'));wave(false)}
+      res(!!ok&&tok===speakToken);
+    };
+    u.onboundary=e=>{if(tok!==speakToken)return;if(e.name&&e.name!=='word')return;got=true;clearFB();mark(e.charIndex)};
+    u.onstart=()=>{
+      if(tok!==speakToken)return;wave(true);
+      if(spans.length)setTimeout(()=>{
+        if(got||tok!==speakToken)return;
+        let k=0;const per=340/S.prefs.rate;
+        fb=setInterval(()=>{if(tok!==speakToken||k>=spans.length){clearFB();return}spans.forEach((s,j)=>s.classList.toggle('on',j===k));k++},per);
+      },700);
+    };
+    u.onend=()=>done(true);u.onerror=()=>done(false);
+    guard=setTimeout(()=>done(true),2000+text.length*120/S.prefs.rate);
+    const fire=()=>{if(tok!==speakToken){done(false);return}try{synth.speak(u)}catch(e){done(false)}};
+    if(synth.speaking||synth.pending){try{synth.cancel()}catch(_){}setTimeout(fire,110)}
+    else fire();
+  });
+}
+
+/* ---------- the voice line ---------- */
+let waveRAF=0,waveOn=false;
+function wave(on){
+  waveOn=on;const w=$('#wave');const d=$('#liveDot');
+  if(d)d.classList.toggle('live',on);
+  if(!w)return;w.classList.toggle('on',on);
+  if(reduceMotion){$$('i',w).forEach(b=>b.style.height=on?'9px':'3px');return}
+  if(on&&!waveRAF)waveRAF=requestAnimationFrame(tick);
+}
+function tick(){
+  const w=$('#wave');
+  if(!w||!waveOn){waveRAF=0;if(w)$$('i',w).forEach(b=>b.style.height='3px');return}
+  const t=performance.now()/1000;
+  $$('i',w).forEach((b,k)=>{const h=3+Math.abs(Math.sin(t*6+k*.55)*Math.sin(t*2.3+k*.21))*21*(.55+Math.random()*.45);b.style.height=h.toFixed(1)+'px'});
+  waveRAF=requestAnimationFrame(tick);
+}
+
+/* ---------- voice in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let rec=null,recOn=false;
+function startRec(onUpdate){
+  if(!SR)return false;
+  let finalText='';
+  rec=new SR();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;recOn=true;
+  const me=rec;
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalText+=r[0].transcript.trim()+' ';else interim+=r[0].transcript}onUpdate(finalText.trim(),interim)};
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){recOn=false;toast('没有麦克风权限，请在浏览器的网站设置里允许使用麦克风')}
+    else if(e.error==='network'){toast('语音转文字需要联网')}
+  };
+  rec.onend=()=>{if(recOn&&rec===me){try{me.start()}catch(_){}}};
+  try{rec.start()}catch(e){recOn=false;return false}
+  wave(true);return true;
+}
+function stopRec(){recOn=false;if(rec){try{rec.stop()}catch(_){}}wave(false)}
+
+/* ---------- state ---------- */
+const st={view:'home',setId:null,idx:0,draft:null,editId:null,speak:null,clock:'',urgent:false};
+let timer=null,playingAll=false,loopTok=0,talkStart=0;
+function resetSpeak(){st.speak={phase:'idle',text:'',interim:'',result:null,showRef:false};st.clock='';st.urgent=false}
+resetSpeak();
+function stopAll(){playingAll=false;loopTok++;stopSpeak();if(rec)stopRec();clearInterval(timer);timer=null}
+const curSet=()=>S.sets.find(s=>s.id===st.setId);
+const curItem=()=>{const s=curSet();return s?s.items[st.idx]:null};
+function go(v){stopAll();st.view=v;resetSpeak();render();window.scrollTo(0,0)}
+function render(){if(st.view==='home')renderHome();else if(st.view==='import')renderImport();else renderPractice()}
+function startTimer(secs,onTick,onDone){
+  clearInterval(timer);const end=Date.now()+secs*1000;
+  const f=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));onTick(left);if(left<=0){clearInterval(timer);timer=null;onDone&&onDone()}};
+  f();timer=setInterval(f,250);
+}
+function setClock(str,urgent){
+  st.clock=str;st.urgent=!!urgent;
+  for(const id of ['#clock','#bigClock']){const c=$(id);if(c){c.textContent=str;c.classList.toggle('urgent',!!urgent)}}
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  railTitle.textContent='口语考场';btnHome.hidden=true;railRight.innerHTML='';dock.hidden=true;
+  let h='<div class="wrap"><h1 class="lede">把原题和参考答案贴进来，考官就会一题一题问你。</h1><p class="lede-sub">在实验室戴耳机时用「静音跟读」，听参考答案默念；在家和通勤时用「开口作答」，说出来的话会转成文字，Part 2 自动计时。</p>';
+  if(!S.sets.length){
+    h+='<div class="empty"><p>还没有题库。贴一组原题和答案开始，或者先用示例题库试一下。</p><button class="btn sm" data-act="sample">载入示例题库</button></div>';
+  }else{
+    h+='<ul class="setlist">'+S.sets.map(s=>'<li class="setcard"><div class="setcard-body"><p class="setcard-title">'+esc(s.title)+'</p><div class="setcard-meta">'+esc(countParts(s.items))+'</div></div><div class="setcard-actions"><button class="btn sm ghost" data-act="edit" data-id="'+s.id+'">编辑</button><button class="btn sm ghost" data-act="del" data-id="'+s.id+'">删除</button><button class="btn sm primary" data-act="open" data-id="'+s.id+'">开始练习</button></div></li>').join('')+'</ul>';
+  }
+  h+='<button class="btn primary" data-act="new">粘贴新题库</button>';
+  h+='<section class="settings"><div class="field"><p class="field-label">考官声音</p><div class="settings-row"><select id="voiceSel" aria-label="考官声音"></select><button class="btn sm" data-act="testvoice">试听</button></div><p class="hint">推荐选英音（en-GB）。可选的声音由系统决定，Edge 和 Safari 通常有更自然的声音。</p></div>';
+  h+='<div class="field"><p class="field-label">换设备使用</p><div class="settings-row"><button class="btn sm" data-act="export">复制备份</button></div><p class="hint">题库只存在这台设备的浏览器里。在另一台设备上打开同一个网址，把备份粘贴进「粘贴新题库」的输入框，点识别题目就能恢复。</p></div></section></div>';
+  view.innerHTML=h;fillVoices();
+}
+function fillVoices(){
+  const sel=$('#voiceSel');if(!sel)return;loadVoices();
+  if(!voices.length){sel.innerHTML='<option>正在加载英文语音，或系统没有英文语音</option>';sel.disabled=true;return}
+  const cur=pickVoice();sel.disabled=false;
+  sel.innerHTML=voices.map(v=>'<option value="'+esc(v.voiceURI)+'"'+(cur&&v.voiceURI===cur.voiceURI?' selected':'')+'>'+esc(v.name)+' ('+esc(v.lang)+')</option>').join('');
+  sel.onchange=()=>{S.prefs.voice=sel.value;save()};
+}
+if(synth)synth.onvoiceschanged=()=>{loadVoices();fillVoices()};
+
+/* ---------- import ---------- */
+const SAMPLE=`Part 1
+Do you work or are you a student?
+I'm a student at the moment, doing research in a lab. Most of my day is spent running experiments and analysing data, which can be tiring, but I really enjoy figuring things out.
+我现在是学生，在实验室做研究
+How do you usually spend your weekends?
+To be honest, I try to switch off from work. I usually sleep in on Saturday, then meet up with a couple of friends for food. On Sundays I tend to stay in, tidy my room and get ready for the week ahead.
+
+Part 2
+Describe a special occasion you celebrated with your family.
+You should say:
+when it was
+who was there
+what you did
+and explain why it was special to you
+I'd like to talk about last Chinese New Year's Eve, which I spent at my parents' place with the whole family. Both my parents absolutely love jiaozi, so making dumplings together is a tradition for us. My mum was in charge of the filling, pork and cabbage, which is her speciality, and my dad rolled out the wrappers incredibly quickly. I was supposed to help with the wrapping, but my dumplings looked pretty odd, so everyone kept teasing me about them. We also hid a coin in one of the dumplings, because whoever finds it is supposed to have good luck in the coming year. Later we sat around the table, chatting and watching the Spring Festival Gala on TV. The reason it was so special is that I don't get to go home very often these days, so just being together, laughing and cooking side by side, reminded me how much my family means to me.
+
+Part 3
+Why are family gatherings important in China?
+I think it's mainly because family is at the heart of Chinese culture. These days lots of young people move to big cities for work, so gatherings like Spring Festival are one of the few chances to catch up properly. They also help pass traditions down to the next generation.
+Do you think young people value family traditions less than before?
+Partly, yes. Young people are busier and more influenced by global culture, so some customs feel a bit old-fashioned to them. But I'd say they still care about the meaning behind the traditions, even if they celebrate in a more relaxed way.`;
+function renderImport(){
+  railTitle.textContent=st.editId?'编辑题库':'粘贴新题库';btnHome.hidden=false;railRight.innerHTML='';dock.hidden=true;
+  const d=st.draft;
+  view.innerHTML='<div class="wrap"><div class="field"><p class="field-label">题库名称</p><input type="text" id="setTitle" value="'+esc(d.title)+'" placeholder="例如：12 月新题 Part 1"></div>'
+    +'<div class="field"><p class="field-label">'+(st.editId?'追加更多原题和答案（可留空）':'原题和参考答案')+'</p><textarea id="pasteBox" placeholder="Part 1&#10;Do you work or are you a student?&#10;I&#39;m a student at the moment...&#10;&#10;Part 2&#10;Describe a special occasion...&#10;You should say:&#10;when it was&#10;..."></textarea>'
+    +'<p class="hint">一行题目，下面接答案。以问号结尾的句子会当作题目；Describe 开头的是 Part 2 题卡，下面的 what、who、and explain 等行会识别成提示要点。中文行会放进笔记，不会被朗读。识别完可以在下方逐题修改。</p></div>'
+    +'<button class="btn" data-act="parse">识别题目</button><div id="preview" style="margin-top:26px">'+previewHTML()+'</div></div>';
+  $('#setTitle').oninput=e=>{d.title=e.target.value};
+}
+function previewHTML(){
+  const d=st.draft;if(!d.items.length)return '';
+  return '<p class="field-label">共 '+d.items.length+' 道题，'+esc(countParts(d.items))+'</p>'+d.items.map((it,i)=>'<div class="item-card" data-i="'+i+'"><div class="item-top"><span class="qlist-num">第 '+(i+1)+' 题</span><select data-f="part" aria-label="所属部分">'+[1,2,3].map(p=>'<option value="'+p+'"'+(it.part===p?' selected':'')+'>Part '+p+'</option>').join('')+'</select>'
+    +(i?'<button class="btn sm ghost" data-act="merge" data-i="'+i+'">这题其实是上一题的答案</button>':'')
+    +'<button class="btn sm ghost" data-act="rmitem" data-i="'+i+'">删除</button></div>'
+    +'<div class="field"><p class="field-label">题目</p><textarea data-f="q" rows="2">'+esc(it.q)+'</textarea></div>'
+    +(it.part===2?'<div class="field"><p class="field-label">题卡要点，每行一条</p><textarea data-f="cue" rows="4">'+esc((it.cue||[]).join('\n'))+'</textarea></div>':'')
+    +'<div class="field"><p class="field-label">参考答案</p><textarea data-f="a" rows="5">'+esc(it.a)+'</textarea></div>'
+    +'<div class="field"><p class="field-label">中文笔记，不会朗读</p><textarea data-f="note" rows="2">'+esc(it.note||'')+'</textarea></div></div>').join('')
+    +'<div class="settings-row" style="margin-top:18px"><button class="btn primary" data-act="saveset">保存题库</button><button class="btn ghost" data-act="home">取消</button></div>';
+}
+const refreshPreview=()=>{const p=$('#preview');if(p)p.innerHTML=previewHTML()};
+function doParse(){
+  const box=$('#pasteBox');const txt=box.value.trim();
+  if(!txt){toast('先把原题和答案贴进输入框');return}
+  if(txt[0]==='{'){
+    try{const o=JSON.parse(txt);if(o&&o.ieltsRoom&&Array.isArray(o.sets)){let n=0;o.sets.forEach(s=>{if(s&&s.id&&Array.isArray(s.items)&&!S.sets.some(x=>x.id===s.id)){S.sets.push(s);n++}});save();toast(n?'已恢复 '+n+' 个题库':'这些题库已经在这台设备上了');go('home');return}}catch(e){}
+  }
+  const items=parse(txt);
+  if(!items.length){toast('没有识别到题目。题目要单独一行，并以问号结尾或以 Describe 开头');return}
+  const d=st.draft;
+  d.items=st.editId?d.items.concat(items):items;
+  if(!d.title.trim()){const p2=items.find(i=>i.part===2);const t=(p2||items[0]).q;d.title=t.length>42?t.slice(0,40)+'…':t;$('#setTitle').value=d.title}
+  if(st.editId)box.value='';
+  refreshPreview();
+  toast('识别出 '+items.length+' 道题，检查一下再保存');
+  const p=$('#preview');if(p)p.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+}
+function saveSet(){
+  const d=st.draft;
+  d.items=d.items.filter(it=>it.q&&it.q.trim()).map(it=>({id:it.id||uid(),part:+it.part||1,q:it.q.trim(),cue:(it.cue||[]).filter(Boolean),a:(it.a||'').trim(),note:(it.note||'').trim()}));
+  if(!d.items.length){toast('题库里至少要有一道题');return}
+  const title=d.title.trim()||'未命名题库';
+  if(st.editId){const s=S.sets.find(x=>x.id===st.editId);if(s){s.title=title;s.items=d.items}}
+  else S.sets.unshift({id:uid(),title,items:d.items,created:Date.now()});
+  save();toast('题库已保存');go('home');
+}
+
+/* ---------- practice ---------- */
+function phaseText(){
+  const p=st.speak.phase;
+  return p==='prep'?'准备时间，可以在脑子里列个提纲。时间到了考官会提示你开始。'
+    :p==='talk'?'请开始作答。说满 2 分钟会自动停止。'
+    :p==='done'?'作答结束，下面是转写和统计。'
+    :'先看题卡。准备 1 分钟，作答 1 到 2 分钟。';
+}
+function refHTML(it,full){
+  const ss=sentences(it.a);
+  if(!ss.length)return '<div class="panel"><p class="panel-label">参考答案</p><p class="note">这道题还没有参考答案，可以回到题库里编辑补上。</p>'+(it.note?'<p class="note">'+esc(it.note)+'</p>':'')+'</div>';
+  return '<div class="panel"><div class="panel-head"><span class="panel-label">参考答案，点任意一句单独听</span><div class="panel-tools">'
+    +'<label class="toggle"><input type="checkbox" data-pref="veil"'+(S.prefs.veil?' checked':'')+'>遮住答案</label>'
+    +'<label class="toggle"><input type="checkbox" data-pref="loop"'+(S.prefs.loop?' checked':'')+'>单句循环</label>'
+    +(full?'<label class="toggle"><input type="checkbox" data-pref="autoNext"'+(S.prefs.autoNext?' checked':'')+'>自动连播下一题</label>':'')
+    +'<span class="rate">语速<input type="range" min="0.6" max="1.3" step="0.05" value="'+S.prefs.rate+'" data-pref="rate" aria-label="语速"><span id="rateVal">'+S.prefs.rate.toFixed(2)+'×</span></span></div></div>'
+    +'<div class="ans'+(S.prefs.veil?' veiled':'')+'" id="ans">'+ss.map((s,i)=>'<button class="sent" lang="en" data-act="sent" data-i="'+i+'">'+wordsHTML(s)+'</button>').join('')+'</div>'
+    +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')+'</div>';
+}
+function statsHTML(it){
+  const r=st.speak.result;if(!r)return '';
+  const words=(r.text.match(/[A-Za-z']+/g)||[]).length;
+  const wpm=r.secs>3&&words?Math.round(words/(r.secs/60)):0;
+  let h='<div class="stats"><span class="stat"><b>'+words+'</b>词</span><span class="stat"><b>'+fmt(Math.round(r.secs))+'</b>用时</span><span class="stat"><b>'+wpm+'</b>词每分钟</span>';
+  if(it.a&&words){
+    const c=compare(r.text,it.a);
+    h+='<span class="stat"><b>'+c.cover+'%</b>关键词覆盖</span></div>';
+    if(c.miss.length)h+='<p class="hint">参考答案里有、你这次没说到的词：</p><div class="misses">'+c.miss.map(m=>'<span class="chip miss">'+esc(m)+'</span>').join('')+'</div>';
+  }else h+='</div>';
+  if(SR&&!words)h+='<p class="hint">这次没有识别到英文。检查一下麦克风权限，或者离手机近一点再试。</p>';
+  return h;
+}
+function speakHTML(it){
+  const sp=st.speak;let h='';
+  if(!SR)h+='<div class="warn">这个浏览器不支持语音转文字。电脑上请用 Chrome 或 Edge，安卓用 Chrome，iPhone 用 Safari。仍然可以计时作答，只是看不到转写。</div>';
+  if(it.part===2)h+='<p class="phase" id="phase">'+phaseText()+'</p><div class="bigclock'+(st.urgent?' urgent':'')+'" id="bigClock">'+(st.clock||'1:00')+'</div>';
+  h+='<div class="panel"><div class="panel-head"><span class="panel-label">你的回答</span></div><div class="transcript" id="transcript" lang="en">'+esc(sp.text)+(sp.interim?'<span class="interim"> '+esc(sp.interim)+'</span>':'')+'</div><div id="stats">'+statsHTML(it)+'</div></div>';
+  if(sp.showRef)h+=refHTML(it,false);
+  else if(it.a&&sp.phase!=='talk')h+='<button class="btn sm ghost" data-act="showref">显示参考答案</button>';
+  return h;
+}
+function renderPractice(){
+  const set=curSet();if(!set||!set.items.length){go('home');return}
+  if(st.idx>=set.items.length)st.idx=set.items.length-1;
+  const it=set.items[st.idx];const mode=S.prefs.mode;
+  railTitle.textContent=set.title;btnHome.hidden=false;
+  railRight.innerHTML='<div class="seg" role="group" aria-label="练习方式"><button data-act="mode" data-m="silent" aria-pressed="'+(mode==='silent')+'">静音跟读</button><button data-act="mode" data-m="speak" aria-pressed="'+(mode==='speak')+'">开口作答</button></div>';
+  const bars='<i></i>'.repeat(44);
+  const list=set.items.map((x,i)=>'<button class="qlist-item" data-act="goto" data-i="'+i+'" aria-current="'+(i===st.idx)+'"><span class="qlist-num">P'+x.part+'</span><span class="qlist-txt">'+esc(x.q)+'</span></button>').join('');
+  let body='<div class="qmeta"><span class="dot" id="liveDot"></span><span>Part '+it.part+'</span><span>第 '+(st.idx+1)+' / '+set.items.length+' 题</span></div>'
+    +'<div class="qwrap"><div class="wave" id="wave" aria-hidden="true">'+bars+'</div><h1 class="q" id="qText" lang="en">'+wordsHTML(it.q)+'</h1></div>';
+  if(it.part===2&&it.cue&&it.cue.length)body+='<div class="cue"><p class="cue-head">You should say:</p><ul>'+it.cue.map(c=>'<li lang="en">'+esc(c)+'</li>').join('')+'</ul></div>';
+  body+=mode==='silent'?refHTML(it,true):speakHTML(it);
+  view.innerHTML='<div class="stage split"><nav class="qlist" aria-label="题目列表">'+list+'</nav><div>'+body+'</div></div>';
+  renderDock();
+  wave(waveOn);
+  const nav=$('.qlist'),c=$('.qlist-item[aria-current="true"]');
+  if(nav&&c&&nav.offsetParent)nav.scrollTop=Math.max(0,c.offsetTop-nav.clientHeight/2);
+}
+function renderDock(){
+  const set=curSet(),it=curItem();if(!set||!it)return;
+  const mode=S.prefs.mode,sp=st.speak;dock.hidden=false;
+  let primary;
+  if(mode==='silent')primary='<button class="btn primary" data-act="playall">'+(playingAll?'停止':'播放参考答案')+'</button>';
+  else if(it.part===2)primary=sp.phase==='prep'?'<button class="btn primary" data-act="p2talk">跳过准备</button>'
+      :sp.phase==='talk'?'<button class="btn rec" data-act="stoptalk">结束作答</button>'
+      :'<button class="btn primary" data-act="p2prep">'+(sp.phase==='done'?'再来一次':'开始准备')+'</button>';
+  else primary=sp.phase==='talk'?'<button class="btn rec" data-act="stoptalk">结束作答</button>'
+      :'<button class="btn primary" data-act="talk">'+(sp.phase==='done'?'重新作答':'开始作答')+'</button>';
+  dockInner.innerHTML='<button class="icon-btn big" data-act="prev" aria-label="上一题"'+(st.idx?'':' disabled')+'>‹</button>'
+    +'<button class="btn sm ghost" data-act="replayq"><span class="lbl-long">重听题目</span><span class="lbl-short">重听</span></button>'
+    +(mode==='speak'?'<span class="clock'+(st.urgent?' urgent':'')+'" id="clock">'+esc(st.clock)+'</span>':'')
+    +'<span class="dock-spacer"></span>'+primary
+    +'<button class="icon-btn big" data-act="next" aria-label="下一题"'+(st.idx<set.items.length-1?'':' disabled')+'>›</button>';
+}
+function askQuestion(){const el=$('#qText'),it=curItem();if(el&&it)return speak(it.q,el);return Promise.resolve(false)}
+function goTo(i){
+  const set=curSet();if(!set||i<0||i>=set.items.length)return;
+  stopAll();st.idx=i;resetSpeak();renderPractice();window.scrollTo(0,0);askQuestion();
+}
+async function playAll(){
+  if(playingAll){stopAll();renderDock();return}
+  stopAll();playingAll=true;renderDock();
+  try{
+    while(playingAll){
+      const sents=$$('#ans .sent');
+      for(let k=0;k<sents.length&&playingAll;k++){
+        sents[k].scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
+        const ok=await speak(sents[k].textContent,sents[k]);
+        if(!ok){playingAll=false;break}
+        await sleep(250);
+      }
+      const set=curSet();
+      if(!playingAll||!S.prefs.autoNext||!set||st.idx>=set.items.length-1)break;
+      await sleep(900);if(!playingAll)break;
+      st.idx++;resetSpeak();renderPractice();window.scrollTo(0,0);
+      await sleep(400);if(!playingAll)break;
+      const okq=await askQuestion();if(!okq){playingAll=false;break}
+      await sleep(1500);
+    }
+  }finally{playingAll=false;if(st.view==='practice')renderDock()}
+}
+async function playSentence(i){
+  stopAll();renderDock();
+  const el=$$('#ans .sent')[i];if(!el)return;
+  const my=++loopTok;
+  do{
+    const ok=await speak(el.textContent,el);
+    if(!ok||my!==loopTok)break;
+    if(S.prefs.loop)await sleep(700);
+  }while(S.prefs.loop&&my===loopTok&&el.isConnected);
+}
+function startTalk(maxSecs){
+  stopSpeak();clearInterval(timer);timer=null;
+  const sp=st.speak;Object.assign(sp,{phase:'talk',text:'',interim:'',result:null,showRef:false});
+  st.clock=fmt(maxSecs||0);st.urgent=false;
+  renderPractice();
+  talkStart=Date.now();
+  const ok=startRec((f,i)=>{if(st.speak!==sp)return;sp.text=f;sp.interim=i;const tr=$('#transcript');if(tr)tr.innerHTML=esc(f)+(i?'<span class="interim"> '+esc(i)+'</span>':'');});
+  if(SR&&!ok)toast('麦克风没有启动，请检查浏览器的麦克风权限');
+  if(!SR)wave(true);
+  if(maxSecs)startTimer(maxSecs,left=>setClock(fmt(left),left<=15),()=>{if(st.speak===sp&&sp.phase==='talk'){finishTalk();speak('Thank you.')}});
+  else timer=setInterval(()=>setClock(fmt(Math.floor((Date.now()-talkStart)/1000)),false),250);
+}
+async function finishTalk(){
+  const sp=st.speak;if(sp.phase!=='talk')return;
+  clearInterval(timer);timer=null;
+  const secs=(Date.now()-talkStart)/1000;
+  stopRec();wave(false);
+  sp.phase='done';renderDock();const ph=$('#phase');if(ph)ph.textContent=phaseText();
+  await sleep(SR?800:0);
+  if(st.speak!==sp)return;
+  const text=(sp.text+' '+(sp.interim||'')).trim();
+  sp.text=text;sp.interim='';sp.result={text,secs};sp.showRef=true;
+  if(st.view==='practice')renderPractice();
+}
+function p2prep(){
+  stopAll();
+  const sp=st.speak;Object.assign(sp,{phase:'prep',text:'',interim:'',result:null,showRef:false});
+  st.clock='1:00';st.urgent=false;renderPractice();
+  startTimer(60,left=>setClock(fmt(left),left<=10),async()=>{
+    if(st.speak!==sp||sp.phase!=='prep')return;
+    await speak('All right? Remember, you have one to two minutes for this. Please start speaking now.');
+    if(st.speak!==sp||sp.phase!=='prep')return;
+    startTalk(120);
+  });
+}
+
+/* ---------- events ---------- */
+btnHome.addEventListener('click',()=>go('home'));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;
+  switch(a){
+    case 'home':go('home');break;
+    case 'new':st.editId=null;st.draft={title:'',items:[]};go('import');break;
+    case 'sample':st.editId=null;st.draft={title:'示例：家庭与节日',items:parse(SAMPLE)};go('import');{const box=$('#pasteBox');if(box)box.value=SAMPLE}toast('示例已识别好，点保存题库就能开始');break;
+    case 'edit':{const s=S.sets.find(x=>x.id===id);if(!s)break;st.editId=id;st.draft={title:s.title,items:JSON.parse(JSON.stringify(s.items))};go('import');break}
+    case 'del':{const s=S.sets.find(x=>x.id===id);if(s&&confirm('删除题库「'+s.title+'」？删除后无法恢复。')){S.sets=S.sets.filter(x=>x.id!==id);save();renderHome();toast('题库已删除')}break}
+    case 'open':st.setId=id;st.idx=0;go('practice');askQuestion();break;
+    case 'testvoice':stopAll();speak('Good morning. My name is Sarah, and I will be your examiner today. Can you tell me your full name, please?');break;
+    case 'export':{
+      if(!S.sets.length){toast('还没有题库可以备份');break}
+      const data=JSON.stringify({ieltsRoom:1,sets:S.sets});
+      const fallback=()=>{const ta=document.createElement('textarea');ta.value=data;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'备份已复制，到另一台设备粘贴即可':'复制失败，请换个浏览器再试')};
+      if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(data).then(()=>toast('备份已复制，到另一台设备粘贴即可'),fallback);else fallback();
+      break;
+    }
+    case 'parse':doParse();break;
+    case 'merge':{const d=st.draft,prev=d.items[i-1],it=d.items[i];if(!prev||!it)break;prev.a=[prev.a,it.q,it.a].filter(Boolean).join(' ');if(it.note)prev.note=[prev.note,it.note].filter(Boolean).join('\n');d.items.splice(i,1);refreshPreview();break}
+    case 'rmitem':st.draft.items.splice(i,1);refreshPreview();break;
+    case 'saveset':saveSet();break;
+    case 'mode':if(S.prefs.mode!==b.dataset.m){stopAll();S.prefs.mode=b.dataset.m;save();resetSpeak();renderPractice()}break;
+    case 'goto':goTo(i);break;
+    case 'prev':goTo(st.idx-1);break;
+    case 'next':goTo(st.idx+1);break;
+    case 'replayq':
+      if(st.speak.phase==='talk'||st.speak.phase==='prep'){toast('作答进行中，结束后再重听题目');break}
+      stopAll();renderDock();askQuestion();break;
+    case 'playall':playAll();break;
+    case 'sent':playSentence(i);break;
+    case 'talk':startTalk(0);break;
+    case 'stoptalk':finishTalk();break;
+    case 'p2prep':p2prep();break;
+    case 'p2talk':startTalk(120);break;
+    case 'showref':st.speak.showRef=true;renderPractice();break;
+  }
+});
+view.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.pref==='rate'){S.prefs.rate=+t.value;const v=$('#rateVal');if(v)v.textContent=S.prefs.rate.toFixed(2)+'×';save();return}
+  const f=t.dataset.f;if(!f||f==='part'||st.view!=='import')return;
+  const card=t.closest('.item-card');if(!card)return;
+  const it=st.draft.items[+card.dataset.i];if(!it)return;
+  if(f==='cue')it.cue=t.value.split('\n').map(s=>s.trim()).filter(Boolean);else it[f]=t.value;
+});
+view.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.pref&&t.type==='checkbox'){
+    S.prefs[t.dataset.pref]=t.checked;save();
+    if(t.dataset.pref==='veil'){const an=$('#ans');if(an)an.classList.toggle('veiled',t.checked)}
+    if(t.dataset.pref==='loop'&&!t.checked)loopTok++;
+    return;
+  }
+  if(t.dataset.f==='part'&&st.view==='import'){const card=t.closest('.item-card');const it=st.draft.items[+card.dataset.i];if(it){it.part=+t.value;if(!it.cue)it.cue=[];refreshPreview()}}
+});
+document.addEventListener('keydown',e=>{
+  if(st.view!=='practice'||e.target.closest('input,textarea,select'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();goTo(st.idx+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();goTo(st.idx-1)}
+});
+
+loadVoices();
+render();
+})();
+</script>
+</body>
+</html>
