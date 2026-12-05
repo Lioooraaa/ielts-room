@@ -426,17 +426,24 @@ function qText(line){
 }
 function parse(text){
   const lines=text.replace(/\r/g,'').split('\n');
-  const items=[];let part=1,cur=null,inCue=false;
+  const isQ=i=>{const t=lines[i].trim();return !!t&&!!qText(t)};
+  const nextIsQ=i=>{for(let k=i+1;k<lines.length;k++){const t=lines[k].trim();if(t)return isQ(k)}return false};
+  const items=[];let part=1,cur=null,inCue=false,topic='',prevBlank=true;
   const push=()=>{if(cur){cur.a=cur.a.replace(/[ \t]*\n[ \t]*/g,'\n').replace(/\n{2,}/g,'\n').trim();cur.note=cur.note.trim();items.push(cur)}cur=null};
-  for(const raw of lines){
-    let line=raw.trim();
-    if(!line){if(cur&&cur.a&&!cur.a.endsWith('\n'))cur.a+='\n';continue}
+  for(let i=0;i<lines.length;i++){
+    let line=lines[i].trim();
+    if(!line){if(cur&&cur.a&&!cur.a.endsWith('\n'))cur.a+='\n';prevBlank=true;continue}
+    const wasBlank=prevBlank;prevBlank=false;
     const pm=line.length<70&&line.match(PART);
     if(pm){
       const v=pm[1]||pm[2];part={'一':1,'二':2,'三':3}[v]||+v;
       const rest=line.slice(pm[0].length).replace(/^[\s:：.\-—–]+/,'');
       if(!qText(rest)){push();inCue=false;continue}
       line=rest;
+    }
+    const qq=qText(line);
+    if(!qq&&wasBlank&&line.length<=42&&!/[.?!,;]$/.test(line)&&nextIsQ(i)){
+      push();inCue=false;topic=line.replace(/[:：]$/,'').trim();continue;
     }
     if(cur&&cur.part===2&&inCue){
       if(SAY.test(line))continue;
@@ -446,12 +453,11 @@ function parse(text){
         continue;
       }
     }
-    const qq=qText(line);
     if(qq){
       push();
       const isP2=/^describe\b/i.test(qq.q);
       if(isP2)part=2;else if(part===2)part=3;
-      cur={id:uid(),part,q:qq.q,cue:[],a:'',note:qq.tail};inCue=isP2;continue;
+      cur={id:uid(),part,q:qq.q,cue:[],a:'',note:qq.tail,topic};inCue=isP2;continue;
     }
     inCue=false;
     if(!cur)continue;
@@ -629,7 +635,7 @@ function renderImport(){
   const d=st.draft;
   view.innerHTML='<div class="wrap"><div class="field"><p class="field-label">题库名称</p><input type="text" id="setTitle" value="'+esc(d.title)+'" placeholder="例如：12 月新题 Part 1"></div>'
     +'<div class="field"><p class="field-label">'+(st.editId?'追加更多原题和答案（可留空）':'原题和参考答案')+'</p><textarea id="pasteBox" placeholder="Part 1&#10;Do you work or are you a student?&#10;I&#39;m a student at the moment...&#10;&#10;Part 2&#10;Describe a special occasion...&#10;You should say:&#10;when it was&#10;..."></textarea>'
-    +'<p class="hint">一行题目，下面接答案。以问号结尾的句子会当作题目；Describe 开头的是 Part 2 题卡，下面的 what、who、and explain 等行会识别成提示要点。中文行会放进笔记，不会被朗读。识别完可以在下方逐题修改。</p></div>'
+    +'<p class="hint">一行题目，下面接答案。以问号结尾的句子会当作题目；Describe 开头的是 Part 2 题卡，下面的 what、who、and explain 等行会识别成提示要点。中文行会放进笔记，不会被朗读。单独占一行、下面接着题目的短词会当作话题分组。识别完可以在下方逐题修改。</p></div>'
     +'<button class="btn" data-act="parse">识别题目</button><div id="preview" style="margin-top:26px">'+previewHTML()+'</div></div>';
   $('#setTitle').oninput=e=>{d.title=e.target.value};
 }
@@ -638,6 +644,7 @@ function previewHTML(){
   return '<p class="field-label">共 '+d.items.length+' 道题，'+esc(countParts(d.items))+'</p>'+d.items.map((it,i)=>'<div class="item-card" data-i="'+i+'"><div class="item-top"><span class="qlist-num">第 '+(i+1)+' 题</span><select data-f="part" aria-label="所属部分">'+[1,2,3].map(p=>'<option value="'+p+'"'+(it.part===p?' selected':'')+'>Part '+p+'</option>').join('')+'</select>'
     +(i?'<button class="btn sm ghost" data-act="merge" data-i="'+i+'">这题其实是上一题的答案</button>':'')
     +'<button class="btn sm ghost" data-act="rmitem" data-i="'+i+'">删除</button></div>'
+    +'<div class="field"><p class="field-label">话题分组，可以不填</p><input type="text" data-f="topic" value="'+esc(it.topic||'')+'" placeholder="例如：Hometown"></div>'
     +'<div class="field"><p class="field-label">题目</p><textarea data-f="q" rows="2">'+esc(it.q)+'</textarea></div>'
     +(it.part===2?'<div class="field"><p class="field-label">题卡要点，每行一条</p><textarea data-f="cue" rows="4">'+esc((it.cue||[]).join('\n'))+'</textarea></div>':'')
     +'<div class="field"><p class="field-label">参考答案</p><textarea data-f="a" rows="5">'+esc(it.a)+'</textarea></div>'
@@ -663,7 +670,7 @@ function doParse(){
 }
 function saveSet(){
   const d=st.draft;
-  d.items=d.items.filter(it=>it.q&&it.q.trim()).map(it=>({id:it.id||uid(),part:+it.part||1,q:it.q.trim(),cue:(it.cue||[]).filter(Boolean),a:(it.a||'').trim(),note:(it.note||'').trim()}));
+  d.items=d.items.filter(it=>it.q&&it.q.trim()).map(it=>({id:it.id||uid(),part:+it.part||1,topic:(it.topic||'').trim(),q:it.q.trim(),cue:(it.cue||[]).filter(Boolean),a:(it.a||'').trim(),note:(it.note||'').trim()}));
   if(!d.items.length){toast('题库里至少要有一道题');return}
   const title=d.title.trim()||'未命名题库';
   if(st.editId){const s=S.sets.find(x=>x.id===st.editId);if(s){s.title=title;s.items=d.items}}
@@ -720,7 +727,7 @@ function renderPractice(){
   railRight.innerHTML='<div class="seg" role="group" aria-label="练习方式"><button data-act="mode" data-m="silent" aria-pressed="'+(mode==='silent')+'">静音跟读</button><button data-act="mode" data-m="speak" aria-pressed="'+(mode==='speak')+'">开口作答</button></div>';
   const bars='<i></i>'.repeat(44);
   const list=set.items.map((x,i)=>'<button class="qlist-item" data-act="goto" data-i="'+i+'" aria-current="'+(i===st.idx)+'"><span class="qlist-num">P'+x.part+'</span><span class="qlist-txt">'+esc(x.q)+'</span></button>').join('');
-  let body='<div class="qmeta"><span class="dot" id="liveDot"></span><span>Part '+it.part+'</span><span>第 '+(st.idx+1)+' / '+set.items.length+' 题</span></div>'
+  let body='<div class="qmeta"><span class="dot" id="liveDot"></span><span>Part '+it.part+'</span>'+(it.topic?'<span>'+esc(it.topic)+'</span>':'')+'<span>第 '+(st.idx+1)+' / '+set.items.length+' 题</span></div>'
     +'<div class="qwrap"><div class="wave" id="wave" aria-hidden="true">'+bars+'</div><h1 class="q" id="qText" lang="en">'+wordsHTML(it.q)+'</h1></div>';
   if(it.part===2&&it.cue&&it.cue.length)body+='<div class="cue"><p class="cue-head">You should say:</p><ul>'+it.cue.map(c=>'<li lang="en">'+esc(c)+'</li>').join('')+'</ul></div>';
   body+=mode==='silent'?refHTML(it,true):speakHTML(it);
